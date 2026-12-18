@@ -53,11 +53,10 @@ class Configuration:
         self.smiles_name = 'PROCESSED_SMILES'
         self.compound_id_name = 'COMPOUND_ID'
         self.dataset_origin = None
-        # INTENTIONAL 3-EDGE DESIGN: Only SINGLE=1, DOUBLE=2, TRIPLE=3
-        # Aromatic bonds exist in graphs but have undefined type (-1)
-        # Model learns aromaticity from node features (atom.GetIsAromatic())
-        # num_edge_types = 4 creates weight[0,1,2,3], uses [1,2,3] (matches original)
-        self.num_edge_types = 4
+        # Relation slots. The released checkpoints have 65 slots; only slots 1, 2 and 3
+        # (single/aromatic, double, triple) carry weights. Keep 65 to load them.
+        # Aromatic bonds are sent to relation 1 in model.py. See RGCN_model/README.md.
+        self.num_edge_types = 65
         self.num_classes = None
         self.pos_weight_multiplier = None 
         # Initialize logger as an instance attribute

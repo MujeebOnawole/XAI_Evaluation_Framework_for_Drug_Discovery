@@ -97,15 +97,12 @@ python RF_XAI_activity_pairs.py  # Generate explanations
 
 ### 3. RGCN Model (Relational Graph Convolutional Network)
 - **Input**: Molecular graphs with typed edges
-- **Architecture**: 3-edge RGCN (SINGLE, DOUBLE, TRIPLE bonds)
-- **XAI Method**: Occlusion-based Substructure Masking 
+- **Architecture**: RGCN with relations for single, double and triple bonds; aromatic bonds are sent to the single-bond relation, and aromaticity is also an atom feature
+- **XAI Method**: Occlusion-based Substructure Masking
 - **Key Features**:
   - Graph-based molecular representation
-  - Intentional 3-edge design for interpretability
-  - Node feature-based aromaticity learning
   - PyTorch Geometric integration
-
-**Design Philosophy**: Uses only 3 edge types (SINGLE=0, DOUBLE=1, TRIPLE=2) while aromatic bonds are preserved in graph topology but assigned undefined type (-1), forcing the model to learn aromaticity from node features for improved explainability.
+  - Details of the bond encoding, and how to reproduce the test metrics: [RGCN_model/README.md](RGCN_model/README.md)
 
 **Quick Start**:
 ```bash
@@ -113,6 +110,19 @@ cd RGCN_model
 python RGCN_CV.py  # Cross-validation training
 python rgcn_xai_activity_pairs.py  # Generate explanations
 ```
+
+## Correction to the RGCN test metrics (Table 1 and Additional file 1, Table S7)
+
+A previous version of `RGCN_model/final_eval.py`, released with Onawole et al., *J. Cheminform.* 2026, 18, 81, loaded each RGCN checkpoint but did not run it, and used placeholder predictions instead. The RGCN row of Table 1 and Table S7 therefore did not describe the trained models. `final_eval.py` now runs every checkpoint.
+
+| RGCN | AUROC | AP (PR-AUC) | MCC |
+|---|---|---|---|
+| Previously reported, Table 1 (25-run mean +/- SD) | 0.901 +/- 0.068 | 0.947 +/- 0.038 | 0.623 +/- 0.150 |
+| Previously reported, Table S7 (5 released checkpoints) | 0.968 | n/a | 0.785 |
+| **Corrected: 5 released checkpoints, mean +/- SD** | **0.877 +/- 0.002** | **0.929 +/- 0.002** | **0.577 +/- 0.008** |
+| **Corrected: 5-model ensemble** | **0.898** | **0.943** | **0.601** |
+
+Corrected values: forward pass on the 4,393-compound test set (`group == 'test'`), MCC at a fixed 0.5 threshold. Per-checkpoint values are in [`RGCN_model/corrected_results/`](RGCN_model/corrected_results/). They agree with an independent evaluation of the same checkpoints by Liang et al. (*Pharmaceuticals* 2026, 19, 2008). The RF and CNN results, the XAI evaluation (Tables 2 to 5) and the figures are not affected. More detail is in [RGCN_model/README.md](RGCN_model/README.md).
 
 ## 🔍 XAI Evaluation Framework
 

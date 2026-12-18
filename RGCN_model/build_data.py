@@ -415,20 +415,19 @@ def construct_mol_graph_from_smiles(smiles, smask):
         original_dim = len(x[0]) if x else 0
         logger.debug(f"Original atom feature dimension: {original_dim}")
         
-        # Collect bond information - INTENTIONAL 3-EDGE DESIGN
-        # Aromatic bonds are in the graph but have UNDEFINED edge type
+        # Collect bond information.
+        # Aromatic bonds are kept in the graph and marked -1 here; model.py maps -1 to relation 1
         for bond in mol.GetBonds():
             u, v = bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()
             edge_index.extend([[u, v], [v, u]])
             bond_features = etype_features(bond)
             edge_attr.extend([bond_features, bond_features])
 
-            # INTENTIONAL DESIGN: 3 edge types only (SINGLE=1, DOUBLE=2, TRIPLE=3)
-            # Aromatic bonds exist in graph but have UNDEFINED type (-1)
-            # This forces model to learn aromaticity from node features (atom.GetIsAromatic())
-            # Indexing [1,2,3] matches original checkpoints for compatibility
+            # Relation indices: SINGLE=1, DOUBLE=2, TRIPLE=3 (relation 0 is unused).
+            # Aromatic bonds are marked -1 and model.py sends them to relation 1,
+            # which is how the released checkpoints were trained (README, "Bond encoding").
             if bond.GetIsAromatic():
-                # Aromatic: UNDEFINED type (excluded from typed message passing)
+                # Aromatic: marked -1; model.py remaps to relation 1
                 bond_type = -1
             elif bond.GetBondType() == Chem.rdchem.BondType.SINGLE:
                 bond_type = 1  # Index 1 (matches original)

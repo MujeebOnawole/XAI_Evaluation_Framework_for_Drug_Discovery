@@ -105,17 +105,16 @@ class RGCNLayer(nn.Module):
             )
         
         # Apply RGCN convolution
-        # INTENTIONAL DESIGN: Filter out undefined edge types (-1 for aromatic)
-        # Only pass typed edges (0=SINGLE, 1=DOUBLE, 2=TRIPLE) to RGCN
+        # Bond-type handling (matches the released checkpoints).
+        # build_data.py marks aromatic bonds as -1. The released checkpoints were
+        # trained with RDKit's bond order truncated to an integer, which sends
+        # aromatic bonds (1.5) to relation 1, the same relation as single bonds.
+        # Remap -1 -> 1 here so inference reproduces the archived weights.
+        # Do not drop these edges: that changes the predictions (see README).
         if hasattr(g, 'edge_type'):
             edge_type = g.edge_type.long()
-
-            # Filter: keep only edges with defined types (>= 0)
-            typed_mask = edge_type >= 0
-            typed_edge_index = g.edge_index[:, typed_mask]
-            typed_edge_type = edge_type[typed_mask]
-
-            new_feats = self.graph_conv_layer(g.x, typed_edge_index, typed_edge_type)
+            edge_type = torch.where(edge_type < 0, torch.ones_like(edge_type), edge_type)
+            new_feats = self.graph_conv_layer(g.x, g.edge_index, edge_type)
         else:
             new_feats = self.graph_conv_layer(g.x, g.edge_index, None)
 
