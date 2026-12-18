@@ -325,15 +325,21 @@ The framework has been validated on three major antibiotic classes:
 
 If you use this framework in your research, please cite:
 
+Onawole, A.T., Blaskovich, M.A.T. & Zuegg, J. Framework for evaluating explainable AI in antimicrobial drug discovery. *J Cheminform* **18**, 81 (2026). https://doi.org/10.1186/s13321-026-01200-x
+
 ```bibtex
-@software{xai_evaluation_framework_drug_discovery,
-  author = {Onawole, Mujeeb},
-  title = {XAI Evaluation Framework for Drug Discovery},
-  year = {2025},
-  publisher = {GitHub},
-  url = {https://github.com/MujeebOnawole/XAI_Evaluation_Framework_for_Drug_Discovery}
+@article{onawole2026framework,
+  author  = {Onawole, Abdulmujeeb T. and Blaskovich, Mark A. T. and Zuegg, Johannes},
+  title   = {Framework for evaluating explainable AI in antimicrobial drug discovery},
+  journal = {Journal of Cheminformatics},
+  volume  = {18},
+  pages   = {81},
+  year    = {2026},
+  doi     = {10.1186/s13321-026-01200-x}
 }
 ```
+
+Code and data archive: https://doi.org/10.5281/zenodo.18463329
 
 ## 📚 Additional Resources
 
