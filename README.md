@@ -290,7 +290,7 @@ Each model includes a Jupyter notebook for visualization:
 - `CNN_model/CNN_Visualizer.ipynb`
 - `RF_model/RF_Visualizer.ipynb`
 - `RGCN_model/RGCN_Visualizer.ipynb`
-- Download model checkpoints from  https://zenodo.org/records/17678160
+- Download model checkpoints from https://doi.org/10.5281/zenodo.25510116
 
 ## 📈 Performance Comparison
 
@@ -369,6 +369,6 @@ This work implements state-of-the-art XAI methods for drug discovery, building o
 
 ---
 
-**Last Updated**: November 2025  
+**Last Updated**: December 2026  
 **Status**: Active Development  
 **Python Version**: 3.9-3.11 (3.10 recommended)

@@ -57,7 +57,6 @@ A model trained from scratch with this code uses the same encoding as the releas
 
 - **Checkpoint weights.** `RGCN_CV.py` saves the model state after the final training epoch (100), not the best-validation epoch. The five released checkpoints therefore hold final-epoch weights (`num_batches_tracked = 21,900`).
 - **MCC threshold.** The metrics above use a fixed 0.5 threshold. `final_eval.py` also reports MCC at the test-set F1-optimal threshold, as a separate field.
-- **Column naming.** The "Precision" column in the paper's Table 1 is average precision (PR-AUC).
 
 ## Files
 
