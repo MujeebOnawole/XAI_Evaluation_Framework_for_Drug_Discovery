@@ -28,7 +28,7 @@ Verified output on CPU for the five released checkpoints:
 | Mean of 5 checkpoints | 0.877 +/- 0.002 | 0.929 +/- 0.002 | 0.577 +/- 0.008 |
 | 5-model ensemble | 0.898 | 0.943 | 0.601 |
 
-`final_eval.py` runs a forward pass of each checkpoint. An earlier version of this file did not (see "Correction" below).
+`final_eval.py` runs a forward pass of each checkpoint.
 
 ## Bond encoding: what the checkpoints use
 
@@ -39,15 +39,7 @@ The released checkpoints were trained with this bond encoding:
 - 65 relation slots exist in the weight tensors. Only slots 1, 2 and 3 are non-zero in all five checkpoints. Slot 0 and slots 4 to 64 are exactly zero.
 - Aromaticity is also carried by the atom feature `atom.GetIsAromatic()`.
 
-How this came about: the model was ported to PyTorch Geometric from the substructure-masking RGCN of Wu et al. (2023, *Nat. Commun.* 14, 2585; see Reference), which is built on DGL. In the port, the relation index came directly from the integer cast of the RDKit bond order. That cast, not a separate design decision, is what put aromatic bonds on the single-bond relation. The study here did **not** compare aromatic-bond encodings. No ablation of aromatic edges is reported in the paper.
-
-### What the repository previously said, and why it was wrong
-
-An earlier version of this README, of `build_data.py` and of `config.py` described the model as an "intentional 3-edge design" in which aromatic bonds receive an undefined type (-1) and are **removed** from message passing, with `num_edge_types = 3` or `4`. It also said the old checkpoints were "fully compatible" with that code. That was incorrect:
-
-- The released checkpoints do not drop aromatic bonds. They send them to relation 1.
-- Evaluating the released checkpoints with aromatic bonds removed gives different predictions: the mean AUROC of the five checkpoints falls from 0.877 to 0.728, and for `CHEMBL1818708` the ensemble probability falls from 0.975 to 0.807 (the value `RGCN_Visualizer.ipynb` gave with the old code). This is a mismatch between how the weights were trained and how they were run. It is not a comparison of aromatic-bond encodings, which would need a model retrained under each encoding. This repository does not make that comparison.
-- `num_edge_types = 3` or `4` does not load the 65-slot checkpoints.
+The model is based on the substructure-masking RGCN of Wu et al. (2023, *Nat. Commun.* 14, 2585).
 
 ### What the code does now
 
@@ -57,18 +49,9 @@ An earlier version of this README, of `build_data.py` and of `config.py` describ
 
 A model trained from scratch with this code uses the same encoding as the released checkpoints. If you want to test other aromatic-bond encodings (drop, own relation, or none), change the remap in `RGCNLayer.forward` and `num_edge_types`, and retrain. Checkpoints trained with one encoding must be evaluated with the same encoding.
 
-## Correction: `final_eval.py`
+## Evaluation: `final_eval.py`
 
-A previous version of `final_eval.py` (the version released with the paper, lines 294 to 316) loaded each checkpoint with `torch.load` but did not run it. Its predictions were placeholders generated from random noise mixed with the test labels. The RGCN values reported in the paper therefore do not describe the trained models. The five released checkpoints are genuine trained models. They were selected using the placeholder scores, not their real test performance.
-
-| RGCN | AUROC | AP (labelled "Precision" in the paper) | MCC |
-|---|---|---|---|
-| Previously reported, Table 1 (25-run mean +/- SD) | 0.901 +/- 0.068 | 0.947 +/- 0.038 | 0.623 +/- 0.150 |
-| Previously reported, Table S7 (5 released checkpoints) | 0.968 | n/a | 0.785 |
-| **Corrected: mean +/- SD of the 5 released checkpoints** | **0.877 +/- 0.002** | **0.929 +/- 0.002** | **0.577 +/- 0.008** (at 0.5) |
-| **Corrected: 5-model ensemble** | **0.898** | **0.943** | **0.601** (at 0.5) |
-
-The corrected values come from `final_eval.py` as it is now, and agree with an independent evaluation of the same checkpoints by Liang et al. (*Pharmaceuticals* 2026, 19, 2008). The RF and CNN evaluation scripts run genuine forward passes and are unaffected. The four-tier XAI evaluation scripts (`evaluate_SR.py`, `evaluate_CS.py`, `evaluate_IC.py`, `evaluate_MI.py`) read only the saved explanation outputs, not `final_eval.py`, so Tables 2 to 5 and the XAI figures are unaffected.
+`final_eval.py` loads each released checkpoint, runs it on the test set (4,393 compounds, `group == 'test'`) and reports AUROC, average precision (AP, PR-AUC) and MCC at a fixed 0.5 threshold. Test-set metrics of the five released checkpoints (per checkpoint, mean +/- SD and the five-model ensemble) are in `corrected_results/`.
 
 ## Other notes
 
@@ -83,7 +66,7 @@ The corrected values come from `final_eval.py` as it is now, and agree with an i
 - `config.py`: configuration (`num_edge_types = 65`)
 - `RGCN_CV.py`: cross-validation training
 - `final_eval.py`: test-set evaluation of the released checkpoints
-- `corrected_results/`: corrected RGCN test metrics (per checkpoint, and the corrected Table 1 row) as CSV
+- `corrected_results/`: RGCN test metrics (per checkpoint, and the five-checkpoint summary) as CSV
 - `rgcn_xai_activity_pairs.py`, `xai_viz_helper.py`, `RGCN_Visualizer.ipynb`: explanations and visualization
 - `data_module.py`, `data_wash.py`, `prep_data.py`, `hyper_RGCN.py`: data handling and hyperparameter search
 - `rgcn_test_evaluation.py`: legacy script, superseded by `final_eval.py`

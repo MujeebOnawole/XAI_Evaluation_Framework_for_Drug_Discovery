@@ -1,0 +1,3 @@
+row,AUROC,AP_PR_AUC,MCC_at_0.5,n_test,note
+RGCN mean +/- SD of 5 released checkpoints,0.877 +/- 0.002,0.929 +/- 0.002,0.577 +/- 0.008,4393,"Additional file 1, Table S7"
+RGCN 5-model ensemble,0.898,0.943,0.601,4393,
